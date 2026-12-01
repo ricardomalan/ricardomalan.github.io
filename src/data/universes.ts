@@ -1,5 +1,13 @@
 export const universes = [
   {
+    id: "formal",
+    name: "Universo Formal",
+    code: "U-00",
+    description: "Sóbrio, limpo e direto ao ponto.",
+    swatch: ["#f6f7f9", "#0f172a", "#1e40af"],
+    jump: { panel: "#0f172a", text: "#f6f7f9", glitch: ["#1e40af", "#94a3b8"] },
+  },
+  {
     id: "manga",
     name: "Universo Mangá",
     code: "U-01",
@@ -27,7 +35,7 @@ export const universes = [
 
 export type UniverseId = (typeof universes)[number]["id"];
 
-export const DEFAULT_UNIVERSE: UniverseId = "manga";
+export const DEFAULT_UNIVERSE: UniverseId = "formal";
 export const UNIVERSE_STORAGE_KEY = "rm-universe";
 
 export function isUniverseId(v: unknown): v is UniverseId {

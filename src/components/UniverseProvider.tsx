@@ -1,10 +1,12 @@
 "use client";
 
+import { MotionConfig } from "motion/react";
 import { createContext, useCallback, useContext, useRef, useState, useSyncExternalStore } from "react";
 import {
   DEFAULT_UNIVERSE,
   UNIVERSE_STORAGE_KEY,
   isUniverseId,
+  universes,
   type UniverseId,
 } from "@/data/universes";
 
@@ -13,6 +15,8 @@ type Ctx = {
   /** Troca com a transição de portal */
   jump: (id: UniverseId) => void;
   jumping: boolean;
+  /** Destino do último salto (define as cores da transição); null antes do primeiro salto */
+  target: UniverseId | null;
 };
 
 const UniverseContext = createContext<Ctx | null>(null);
@@ -44,6 +48,7 @@ function apply(id: UniverseId) {
 export function UniverseProvider({ children }: { children: React.ReactNode }) {
   const universe = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [jumping, setJumping] = useState(false);
+  const [target, setTarget] = useState<UniverseId | null>(null);
   const busy = useRef(false);
 
   const jump = useCallback((id: UniverseId) => {
@@ -53,6 +58,7 @@ export function UniverseProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     busy.current = true;
+    setTarget(id);
     setJumping(true);
     // troca no meio do glitch, quando a tela está "rasgada"
     window.setTimeout(() => apply(id), JUMP_MS * 0.45);
@@ -63,8 +69,9 @@ export function UniverseProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <UniverseContext.Provider value={{ universe, jump, jumping }}>
-      {children}
+    <UniverseContext.Provider value={{ universe, jump, jumping, target }}>
+      {/* Respeita prefers-reduced-motion nas animações do Motion (transforms/layout) */}
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
     </UniverseContext.Provider>
   );
 }
@@ -75,5 +82,9 @@ export function useUniverse() {
   return ctx;
 }
 
-/** Roda antes da hidratação para evitar "flash" de universo errado */
-export const universeBootScript = `(function(){try{var u=localStorage.getItem("${UNIVERSE_STORAGE_KEY}");if(u==="manga"||u==="neon"||u==="street"){document.documentElement.dataset.universe=u}}catch(e){}})();`;
+/** Roda antes da hidratação para evitar "flash" de universo errado (ids vêm de `universes`) */
+export const universeBootScript = `(function(){var d=document.documentElement;try{var ids=${JSON.stringify(
+  universes.map((u) => u.id),
+)};var u=localStorage.getItem(${JSON.stringify(UNIVERSE_STORAGE_KEY)});d.dataset.universe=ids.indexOf(u)>-1?u:${JSON.stringify(
+  DEFAULT_UNIVERSE,
+)}}catch(e){}})();`;

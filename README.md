@@ -2,8 +2,8 @@
 
 Uma carreira contada em **temporadas**, através do **multiverso**.
 
-- **Temporadas**: cada empresa é uma temporada numa timeline horizontal guiada pelo scroll; um skatista dá kickflip em cada obstáculo.
-- **Multiverso**: botão flutuante troca o site inteiro entre 3 universos (Mangá · Neon · Street) com transição de portal/glitch. A escolha fica salva.
+- **Temporadas**: cada empresa é uma temporada numa timeline horizontal guiada pelo scroll; um corredor por universo (skatista, moto de luz, ninja ou marcador formal) reage a cada obstáculo.
+- **Multiverso**: botão flutuante troca o site inteiro entre 4 universos (Formal · Mangá · Neon · Street) com transição de portal/glitch. O **Formal** (sóbrio, corporativo) é o padrão para quem nunca escolheu; a escolha seguinte fica salva.
 - **Terminal escondido**: aperte `~` (ou o Konami code ↑↑↓↓←→←→BA). Tente `help`.
 
 ## Stack

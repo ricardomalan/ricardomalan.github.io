@@ -8,6 +8,8 @@ import { useUniverse } from "./UniverseProvider";
 
 export const OPEN_TERMINAL_EVENT = "rm:open-terminal";
 
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
 
 type Line = { kind: "in" | "out"; text: string };
@@ -26,6 +28,7 @@ export function Terminal() {
   const [hIndex, setHIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   // Atalhos: ~ / ` abrem, Esc fecha, Konami code também abre
   useEffect(() => {
@@ -39,7 +42,7 @@ export function Terminal() {
         return;
       }
       if (e.key === "Escape") setOpen(false);
-      seq = [...seq, e.key].slice(-KONAMI.length);
+      seq = [...seq, e.key.length === 1 ? e.key.toLowerCase() : e.key].slice(-KONAMI.length);
       if (seq.join() === KONAMI.join()) {
         setOpen(true);
         setLines((l) => [...l, { kind: "out", text: "↑↑↓↓←→←→BA — cheat ativado. +30 vidas." }]);
@@ -54,9 +57,36 @@ export function Terminal() {
     };
   }, []);
 
+  // Ao abrir: foca o input e guarda quem tinha o foco; ao fechar, devolve o foco a ele
   useEffect(() => {
-    if (open) inputRef.current?.focus();
+    if (!open) return;
+    const previous = document.activeElement as HTMLElement | null;
+    inputRef.current?.focus();
+    return () => previous?.focus?.({ preventScroll: true });
   }, [open]);
+
+  // Focus trap: Tab / Shift+Tab ciclam entre os focáveis do diálogo
+  function onDialogKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (e.key !== "Tab") return;
+    const items = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? []);
+    if (items.length === 0) {
+      e.preventDefault();
+      return;
+    }
+    const first = items[0];
+    const last = items[items.length - 1];
+    const active = document.activeElement;
+    if (!dialogRef.current?.contains(active)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    } else if (e.shiftKey && active === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
 
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight });
@@ -76,7 +106,7 @@ export function Terminal() {
           "seasons       lista de temporadas (empresas)",
           "skills        poderes e passivas",
           "contact       canais de contato",
-          "universe [id] lista ou salta de universo (manga | neon | street)",
+          `universe [id] lista ou salta de universo (${universes.map((u) => u.id).join(" | ")})`,
           "goto <seção>  inicio | temporadas | ficha | formacao | contato",
           "skate         ...",
           "clear         limpa a tela",
@@ -157,6 +187,8 @@ export function Terminal() {
           onClick={(e) => e.target === e.currentTarget && setOpen(false)}
         >
           <motion.div
+            ref={dialogRef}
+            onKeyDown={onDialogKeyDown}
             role="dialog"
             aria-modal="true"
             aria-label="Terminal"

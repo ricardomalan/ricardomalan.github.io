@@ -1,15 +1,15 @@
 "use client";
 
-import { motion, type MotionValue } from "motion/react";
+import { motion, useTransform } from "motion/react";
+import type { RunnerMotion } from "./motion";
 
-type Props = {
-  y: MotionValue<number>;
-  flip: MotionValue<number>;
-  tilt: MotionValue<number>;
-};
+const JUMP_HEIGHT = 96;
 
-/** Skatista original em traço — herda as cores do universo via currentColor / --accent */
-export function Skater({ y, flip, tilt }: Props) {
+/** Skatista original em traço (universo street) — kickflip sobre cones. Herda as cores via currentColor / --accent */
+export function Skater({ air, t }: Pick<RunnerMotion, "air" | "t">) {
+  const y = useTransform(air, (a) => -a * JUMP_HEIGHT);
+  const flip = useTransform(t, (v) => v * 360); // kickflip
+  const tilt = useTransform(t, (v) => -12 * Math.sin(Math.PI * 2 * v));
   return (
     <motion.div className="skater" style={{ y }} aria-hidden>
       <motion.div className="skater-body" style={{ rotate: tilt }}>

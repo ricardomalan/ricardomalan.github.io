@@ -1,7 +1,9 @@
 "use client";
 
 import { motion } from "motion/react";
-import { BUILD_DATE, monthsBetween, passives, powers, profile, seasons } from "@/data/profile";
+import { BUILD_DATE, currentSeason, monthsBetween, passives, powers, profile, seasons } from "@/data/profile";
+import { SectionHeading } from "./SectionHeading";
+import { YearsOfExperience } from "./YearsOfExperience";
 
 // Barras proporcionais ao tempo de uso documentado no CV (data de build).
 const BUILD = BUILD_DATE;
@@ -10,8 +12,6 @@ const undated = powers.filter((p) => !p.since);
 const maxMonths = Math.max(...dated.map((p) => monthsBetween(p.since!, p.until, BUILD)));
 
 export function CharacterSheet() {
-  const years = Math.floor(monthsBetween(profile.careerStart, undefined, BUILD) / 12);
-
   return (
     <section id="ficha" className="relative px-4 py-28 sm:px-8">
       <div className="mx-auto max-w-6xl">
@@ -37,10 +37,10 @@ export function CharacterSheet() {
               <dd className="font-semibold">{profile.location}</dd>
               <dt className="stat-label">Nível</dt>
               <dd className="font-semibold">
-                {years}+ anos · {seasons.length} temporadas
+                <YearsOfExperience />+ anos · {seasons.length} temporadas
               </dd>
               <dt className="stat-label">Afiliação</dt>
-              <dd className="font-semibold">Thoughtworks</dd>
+              <dd className="font-semibold">{currentSeason.company}</dd>
               <dt className="stat-label">Hobbies</dt>
               <dd className="font-semibold">Skate · Animes · Séries · Filmes de herói</dd>
             </dl>
@@ -104,19 +104,5 @@ export function CharacterSheet() {
         </div>
       </div>
     </section>
-  );
-}
-
-export function SectionHeading({ kicker, title }: { kicker: string; title: string }) {
-  return (
-    <motion.header
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ type: "spring", stiffness: 220, damping: 24 }}
-    >
-      <p className="font-mono text-xs uppercase tracking-[0.25em] text-accent">{kicker}</p>
-      <h2 className="section-title mt-2 font-display uppercase">{title}</h2>
-    </motion.header>
   );
 }

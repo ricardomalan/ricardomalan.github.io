@@ -12,23 +12,21 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { formatMonth, seasons, type Season } from "@/data/profile";
 import { Duration } from "./Duration";
 import { EpisodeModal } from "./EpisodeModal";
-import { Skater } from "./Skater";
-
-const JUMP_WINDOW = 130; // px antes/depois do obstáculo em que o skatista está no ar
-const JUMP_HEIGHT = 96;
+import { Runner } from "./runners/Runner";
+import { JUMP_WINDOW } from "./runners/motion";
 
 export function Timeline() {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const obstacleRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const skaterRef = useRef<HTMLDivElement>(null);
+  const anchorRef = useRef<HTMLDivElement>(null);
 
   const distance = useMotionValue(0);
   const [sectionHeight, setSectionHeight] = useState<number | null>(null);
   const obstacles = useRef<number[]>([]);
-  const skaterX = useRef(0);
+  const anchorX = useRef(0);
 
-  const [active, setActive] = useState(-1); // última temporada que o skatista já passou
+  const [active, setActive] = useState(-1); // última temporada que o corredor já passou
   const [onAir, setOnAir] = useState(0); // temporada mais próxima à frente
   const [selected, setSelected] = useState<Season | null>(null);
 
@@ -48,8 +46,9 @@ export function Timeline() {
         const r = el.getBoundingClientRect();
         return r.left - trackLeft + r.width / 2;
       });
-      const s = skaterRef.current?.getBoundingClientRect();
-      skaterX.current = s ? s.left + s.width / 2 : vw * 0.2;
+      // centro do ponto de ancoragem (todos os corredores se centram nele)
+      const s = anchorRef.current?.getBoundingClientRect();
+      anchorX.current = s ? s.left + s.width / 2 : vw * 0.2;
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -61,30 +60,51 @@ export function Timeline() {
     };
   }, [distance]);
 
+  // Foco por teclado em um slot fora da tela: rola a janela até a posição em que o trilho
+  // (x = -progress * distance) coloca o slot no centro da viewport.
+  const onTrackFocus = (e: React.FocusEvent<HTMLDivElement>) => {
+    const slot = (e.target as HTMLElement).closest<HTMLElement>(".track-slot");
+    const section = sectionRef.current;
+    if (!slot || !section) return;
+    const vw = window.innerWidth;
+    const rect = slot.getBoundingClientRect();
+    if (rect.left >= 0 && rect.right <= vw) return; // já visível (ex.: clique do mouse)
+    const d = distance.get();
+    if (d <= 0) return;
+    const needed = Math.min(d, Math.max(0, slot.offsetLeft + slot.offsetWidth / 2 - vw / 2));
+    const progress = needed / d;
+    const sectionTop = section.getBoundingClientRect().top + window.scrollY;
+    // altura da seção = d + innerHeight → (sectionHeight - innerHeight) === d
+    window.scrollTo({ top: sectionTop + progress * d, behavior: "instant" });
+  };
+
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end end"] });
   const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.4 });
   const x = useTransform(() => -smooth.get() * distance.get());
   const progressWidth = useTransform(smooth, (p) => `${p * 100}%`);
 
-  const y = useMotionValue(0);
-  const flip = useMotionValue(0);
-  const tilt = useMotionValue(0);
+  // Estado genérico de movimento; cada corredor deriva os próprios transforms (ver ./runners)
+  const air = useMotionValue(0);
+  const t = useMotionValue(0);
+  const distances = useMotionValue<number[]>([]);
+  const runnerMotion = { air, t, distances };
 
   useMotionValueEvent(x, "change", (tx) => {
-    let air = 0;
-    let t = 0;
+    let a = 0;
+    let progress = 0;
     let passed = -1;
-    obstacles.current.forEach((ox, i) => {
-      const d = ox + tx - skaterX.current;
+    const ds = obstacles.current.map((ox, i) => {
+      const d = ox + tx - anchorX.current;
       if (d < 0) passed = i;
       if (Math.abs(d) < JUMP_WINDOW) {
-        t = (JUMP_WINDOW - d) / (2 * JUMP_WINDOW); // 0 → 1 enquanto o obstáculo passa
-        air = Math.sin(Math.PI * t);
+        progress = (JUMP_WINDOW - d) / (2 * JUMP_WINDOW); // 0 → 1 enquanto o obstáculo passa
+        a = Math.sin(Math.PI * progress);
       }
+      return d;
     });
-    y.set(-air * JUMP_HEIGHT);
-    flip.set(air > 0 ? t * 360 : 0); // kickflip
-    tilt.set(air > 0 ? -12 * Math.sin(Math.PI * 2 * t) : 0);
+    air.set(a);
+    t.set(progress);
+    distances.set(ds);
     setActive(passed);
     setOnAir(Math.min(passed + 1, seasons.length - 1));
   });
@@ -96,7 +116,8 @@ export function Timeline() {
       className="timeline relative"
       style={{ height: sectionHeight ?? "400vh" }}
     >
-      <div className="sticky top-0 h-[100svh] overflow-hidden">
+      {/* overflow-clip (≠ hidden) não cria contêiner rolável: o foco não consegue dar scrollLeft e dessincronizar o trilho */}
+      <div className="sticky top-0 h-[100svh] overflow-clip">
         <div className="absolute inset-x-0 top-16 z-10 mx-auto flex max-w-6xl items-center justify-between px-4 sm:top-20 sm:px-8">
           <p className="font-mono text-xs uppercase tracking-[0.25em] text-muted">
             Temporada {seasons[onAir].number} / {seasons.length}
@@ -106,7 +127,7 @@ export function Timeline() {
           </div>
         </div>
 
-        <motion.div ref={trackRef} style={{ x }} className="relative flex h-full w-max items-stretch">
+        <motion.div ref={trackRef} style={{ x }} onFocus={onTrackFocus} className="relative flex h-full w-max items-stretch">
           {/* Prólogo */}
           <div className="track-slot flex w-[88vw] max-w-[40rem] shrink-0 flex-col justify-center pl-4 sm:w-[46vw] sm:pl-[max(2rem,calc((100vw-72rem)/2+2rem))]">
             <h2 className="section-title font-display uppercase">Temporadas</h2>
@@ -150,8 +171,8 @@ export function Timeline() {
         </motion.div>
 
         <div className="ground" aria-hidden />
-        <div ref={skaterRef} className="skater-anchor">
-          <Skater y={y} flip={flip} tilt={tilt} />
+        <div ref={anchorRef} className="runner-anchor">
+          <Runner {...runnerMotion} />
         </div>
       </div>
 

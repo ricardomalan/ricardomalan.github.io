@@ -7,13 +7,9 @@ import { useUniverse } from "./UniverseProvider";
 
 const SLICES = 9;
 
-type Universe = (typeof universes)[number];
-
 export function UniverseSwitcher() {
-  const { universe, jump, jumping } = useUniverse();
+  const { universe, jump, jumping, target: targetId } = useUniverse();
   const [open, setOpen] = useState(false);
-  // universo de destino → define as cores da transição
-  const [target, setTarget] = useState<Universe>(universes[0]);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -31,6 +27,8 @@ export function UniverseSwitcher() {
   }, [open]);
 
   const current = universes.find((u) => u.id === universe)!;
+  // universo de destino do salto (vem do contexto: vale para menu e terminal)
+  const target = universes.find((u) => u.id === targetId) ?? current;
 
   return (
     <>
@@ -55,13 +53,12 @@ export function UniverseSwitcher() {
                     role="menuitemradio"
                     aria-checked={u.id === universe}
                     onClick={() => {
-                      setTarget(u);
                       jump(u.id);
                       setOpen(false);
                     }}
                     className="universe-option group flex w-full items-center gap-3 rounded-[var(--radius)] px-2 py-2 text-left"
                   >
-                    <span className="flex shrink-0 overflow-hidden rounded-full border-2 border-ink">
+                    <span className="universe-swatch flex shrink-0 overflow-hidden rounded-full border-2 border-ink">
                       {u.swatch.map((c) => (
                         <span key={c} className="h-7 w-3" style={{ background: c }} />
                       ))}

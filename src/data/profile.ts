@@ -146,6 +146,9 @@ export const seasons: Season[] = [
   },
 ];
 
+/** Temporada em exibição (`current: true`); cai na última se nenhuma estiver marcada */
+export const currentSeason: Season = seasons.find((s) => s.current) ?? seasons[seasons.length - 1];
+
 /** since/until em YYYY-MM, conforme o CV. Sem `since` → aparece só como tag. */
 export const powers: { name: string; since?: string; until?: string }[] = [
   { name: "React", since: "2021-12" },
@@ -209,4 +212,8 @@ export function formatDuration(months: number) {
   if (y) parts.push(`${y} ano${y > 1 ? "s" : ""}`);
   if (m) parts.push(`${m} ${m > 1 ? "meses" : "mês"}`);
   return parts.join(" e ");
+}
+
+export function yearsSince(start: string, now = new Date()) {
+  return Math.floor(monthsBetween(start, undefined, now) / 12);
 }

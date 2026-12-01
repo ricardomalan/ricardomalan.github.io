@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "motion/react";
-import { BUILD_DATE, profile, monthsBetween } from "@/data/profile";
+import { currentSeason, profile } from "@/data/profile";
+import { YearsOfExperience } from "./YearsOfExperience";
 
 /** PRNG determinístico — mesmo resultado no build e no browser (sem hydration mismatch) */
 function mulberry32(seed: number) {
@@ -51,7 +52,6 @@ const rise = {
 };
 
 export function Hero() {
-  const years = Math.floor(monthsBetween(profile.careerStart, undefined, BUILD_DATE) / 12);
   const [first, last] = profile.name.split(" ");
 
   return (
@@ -66,7 +66,7 @@ export function Hero() {
         className="relative mx-auto w-full max-w-6xl"
       >
         <motion.p variants={rise} className="chip mb-6 inline-flex items-center gap-2">
-          <span className="live-dot" aria-hidden /> Temporada 4 · em exibição
+          <span className="live-dot" aria-hidden /> Temporada {currentSeason.number} · em exibição
         </motion.p>
 
         <h1 className="hero-title font-display uppercase leading-[0.85]">
@@ -102,7 +102,7 @@ export function Hero() {
             Ficha do personagem
           </a>
           <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
-            {years}+ anos de jornada · {profile.location}
+            <YearsOfExperience />+ anos de jornada · {profile.location}
           </span>
         </motion.div>
       </motion.div>

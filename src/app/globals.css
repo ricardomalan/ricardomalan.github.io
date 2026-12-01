@@ -5,6 +5,21 @@
    ========================================================================== */
 
 :root,
+[data-universe="formal"] {
+  /* Formal é o padrão (e o estado sem JS): contrastes verificados — tinta/papel 16.7:1,
+     muted/papel 7.1:1, accent/papel 8.1:1, branco/accent 8.7:1 */
+  --paper: #f6f7f9;
+  --ink: #0f172a;
+  --muted: #475569;
+  --accent: #1e40af;
+  --accent-2: #334155;
+  --on-accent: #ffffff;
+  --card: #ffffff;
+  --radius: 8px;
+  --font-display: var(--font-formal);
+  --title-size: clamp(2.6rem, 7vw, 5rem);
+}
+
 [data-universe="manga"] {
   --paper: #f4f1ea;
   --ink: #0b0b0b;
@@ -335,19 +350,40 @@ body {
   background: repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 16px);
 }
 
-.skater-anchor {
+/* Ponto de ancoragem do corredor: caixa de largura fixa, altura 0, base no topo do chão.
+   O centro dela é a referência da distância até os obstáculos; cada corredor se centra nele. */
+.runner-anchor {
   position: absolute;
   left: clamp(0.5rem, 12vw, 11rem);
   bottom: calc(11svh + 4px);
   width: 96px;
+  height: 0;
   transform-origin: bottom left;
   scale: 0.78;
   pointer-events: none;
 }
 @media (min-width: 640px) {
-  .skater-anchor {
+  .runner-anchor {
     scale: 1;
   }
+}
+/* Todos os corredores existem no DOM; só o do universo ativo é exibido */
+.runner {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+}
+[data-universe="formal"] .runner-formal,
+[data-universe="manga"] .runner-manga,
+[data-universe="neon"] .runner-neon,
+[data-universe="street"] .runner-street {
+  display: block;
+}
+
+/* --- street: skatista --- */
+.runner-street {
+  translate: -50% 0;
 }
 .skater {
   display: flex;
@@ -368,6 +404,208 @@ body {
 }
 .skater-board {
   transform-style: preserve-3d;
+}
+
+/* --- manga: ninja --- */
+.ninja {
+  position: relative;
+  width: 164px;
+  height: 120px;
+  margin-left: -96px; /* centro do corpo (x=96 no viewBox) sobre o ponto de ancoragem */
+  color: var(--ink);
+}
+.ninja-hop {
+  width: 164px;
+  height: 120px;
+}
+.ninja svg {
+  display: block;
+}
+.nf {
+  opacity: 0;
+}
+.nf1 {
+  opacity: 1;
+}
+@keyframes nf-step {
+  0%,
+  24.99% {
+    opacity: 1;
+  }
+  25%,
+  100% {
+    opacity: 0;
+  }
+}
+.nf {
+  animation: nf-step 0.44s steps(1, end) infinite;
+}
+.nf2 {
+  animation-delay: 0.11s;
+}
+.nf3 {
+  animation-delay: 0.22s;
+}
+.nf4 {
+  animation-delay: 0.33s;
+}
+/* corpo todo quica a cada passada */
+.ninja-hop svg {
+  animation: ninja-bob 0.22s ease-in-out infinite;
+}
+@keyframes ninja-bob {
+  50% {
+    translate: 0 -3px;
+  }
+}
+@keyframes scarf-wave-a {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}
+@keyframes scarf-wave-b {
+  from {
+    transform: rotate(10deg) skewY(-6deg);
+  }
+  to {
+    transform: rotate(-12deg) skewY(8deg);
+  }
+}
+.scarf-a {
+  animation: scarf-wave-a 0.34s ease-in-out infinite alternate;
+}
+.scarf-b {
+  animation: scarf-wave-b 0.27s ease-in-out infinite alternate;
+}
+.ninja-speed path {
+  animation: speed-line 0.3s linear infinite;
+  opacity: 0.55;
+}
+.ninja-speed .sp2 {
+  animation-delay: -0.1s;
+}
+.ninja-speed .sp3 {
+  animation-delay: -0.2s;
+}
+.ninja-speed .sp4 {
+  animation-delay: -0.05s;
+}
+@keyframes speed-line {
+  0% {
+    translate: 14px 0;
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.7;
+  }
+  100% {
+    translate: -22px 0;
+    opacity: 0;
+  }
+}
+.ninja-shuriken-anchor {
+  position: absolute;
+  left: 140px;
+  top: 42px;
+  width: 0;
+  height: 0;
+}
+.ninja-shuriken {
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  width: 24px;
+  height: 24px;
+  opacity: 0;
+}
+.ninja-shuriken svg {
+  display: block;
+}
+
+/* --- neon: moto de luz --- */
+.lightcycle {
+  position: relative;
+  width: 192px;
+  height: 72px;
+  margin-left: -96px; /* centro entre as rodas sobre o ponto de ancoragem */
+  margin-bottom: -1px;
+  color: var(--accent);
+}
+.lightcycle-trail {
+  position: absolute;
+  left: 96px;
+  bottom: 0;
+  filter: drop-shadow(0 0 5px var(--accent)) drop-shadow(0 0 12px color-mix(in oklab, var(--accent-2) 70%, transparent));
+}
+.lightcycle-hop {
+  position: relative;
+}
+.lightcycle-body {
+  transform-origin: 14% 100%;
+  filter: drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 10px color-mix(in oklab, var(--accent) 55%, transparent));
+}
+.lightcycle-body svg {
+  display: block;
+  overflow: visible;
+}
+.lightcycle-flare {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 300px;
+  height: 130px;
+  margin: -65px 0 0 -150px;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--accent-2) 55%, transparent), color-mix(in oklab, var(--accent) 22%, transparent) 55%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.cycle-spin {
+  animation: cycle-spin 0.42s linear infinite;
+}
+@keyframes cycle-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- formal: marcador --- */
+.formal-marker {
+  position: absolute;
+  left: -14px;
+  bottom: -10.5px; /* centraliza o ponto de 14px sobre a linha fina do chão (11svh) */
+  width: 28px;
+  height: 14px;
+}
+.formal-marker-halo,
+.formal-marker-pulse,
+.formal-marker-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 999px;
+}
+.formal-marker-dot {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+.formal-marker-halo {
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+}
+.formal-marker-pulse {
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border: 1.5px solid var(--accent);
+  opacity: 0;
 }
 
 .scroll-hint {
@@ -635,16 +873,20 @@ body {
     linear-gradient(color-mix(in oklab, var(--accent) 14%, transparent), transparent);
 }
 [data-universe="neon"] .obstacle {
-  background: transparent;
-  border: 2px solid var(--accent-2);
-  box-shadow: 0 0 16px var(--accent-2);
+  /* portão de energia: dois postes e uma barra de luz */
+  width: 48px;
+  height: 24px;
+  background: linear-gradient(to top, color-mix(in oklab, var(--accent-2) 30%, transparent), transparent);
+  border: solid var(--accent-2);
+  border-width: 0 3px;
+  border-radius: 0;
+  box-shadow: 0 0 14px color-mix(in oklab, var(--accent-2) 80%, transparent);
 }
 [data-universe="neon"] .obstacle::before {
-  background: repeating-linear-gradient(90deg, var(--accent-2) 0 6px, transparent 6px 12px);
-}
-[data-universe="neon"] .skater {
-  color: var(--accent);
-  filter: drop-shadow(0 0 6px var(--accent));
+  inset: -2px -3px auto;
+  height: 3px;
+  background: var(--accent-2);
+  box-shadow: 0 0 10px var(--accent-2);
 }
 [data-universe="neon"] .season-card[data-active] {
   border-color: var(--accent);
@@ -835,6 +1077,256 @@ body {
 }
 [data-universe="street"] .speech::before {
   content: "→";
+}
+
+/* ==========================================================================
+   UNIVERSO FORMAL — sóbrio, limpo, corporativo (padrão)
+   ========================================================================== */
+
+[data-universe="formal"] body {
+  font-family: var(--font-formal), system-ui, sans-serif;
+}
+[data-universe="formal"] :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+[data-universe="formal"] .font-display {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-transform: none;
+}
+[data-universe="formal"] .font-mono:not(.terminal),
+[data-universe="formal"] .stat-label,
+[data-universe="formal"] .badge-live {
+  letter-spacing: 0.06em;
+}
+[data-universe="formal"] .chip {
+  letter-spacing: 0.06em;
+}
+
+/* Tipografia: títulos menores que nos universos lúdicos */
+[data-universe="formal"] .section-title {
+  font-size: clamp(2rem, 4.6vw, 3.25rem);
+  line-height: 1.08;
+}
+[data-universe="formal"] .hero-title {
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+[data-universe="formal"] h3.font-display:not(.section-title) {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+[data-universe="formal"] .season-company p.font-display {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+[data-universe="formal"] .hero-title-outline {
+  color: var(--accent);
+  -webkit-text-stroke: 0;
+  background-image: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+}
+
+/* Componentes */
+[data-universe="formal"] .panel {
+  border: 1px solid #dbe0e8;
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.05),
+    0 12px 28px -16px rgb(15 23 42 / 0.16);
+}
+[data-universe="formal"] .btn {
+  padding: 0.65rem 1.15rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border: 1px solid #b6c0cf;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+}
+[data-universe="formal"] .btn:hover {
+  transform: none;
+  border-color: var(--accent);
+  background: #f1f4fa;
+  box-shadow: 0 2px 8px -2px rgb(15 23 42 / 0.14);
+}
+[data-universe="formal"] .btn:active {
+  transform: none;
+  background: #e6ebf5;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+}
+[data-universe="formal"] .btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+[data-universe="formal"] .btn-primary:hover,
+[data-universe="formal"] .btn-primary:active {
+  background: #1e3a8a;
+  border-color: #1e3a8a;
+}
+[data-universe="formal"] .btn-icon {
+  padding: 0;
+}
+[data-universe="formal"] .tag {
+  border: 1px solid #d5dbe5;
+  border-radius: 6px;
+  background: #eef0f4;
+  color: #1e293b;
+  font-weight: 500;
+}
+[data-universe="formal"] .chip {
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--muted);
+}
+[data-universe="formal"] .live-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  animation-name: live-soft;
+}
+@keyframes live-soft {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 35%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+[data-universe="formal"] .badge-live {
+  background: color-mix(in oklab, var(--accent) 9%, #fff);
+  color: var(--accent);
+  border: 1px solid color-mix(in oklab, var(--accent) 22%, transparent);
+}
+[data-universe="formal"] .kbd {
+  border: 1px solid #b6c0cf;
+  border-radius: 6px;
+  background: var(--card);
+  font-weight: 500;
+}
+[data-universe="formal"] .nav {
+  background: color-mix(in oklab, var(--paper) 88%, transparent);
+  border-bottom: 1px solid #dbe0e8;
+}
+[data-universe="formal"] .nav-link:hover {
+  background: color-mix(in oklab, var(--accent) 8%, transparent);
+}
+
+/* Decorações de mangá: fora */
+[data-universe="formal"] .focus-lines,
+[data-universe="formal"] .halftone-corner,
+[data-universe="formal"] .sfx,
+[data-universe="formal"] .sfx-small,
+[data-universe="formal"] .ground::after,
+[data-universe="formal"] .obstacle::before {
+  display: none;
+}
+
+/* Timeline: linha fina + marcadores discretos; o corredor é um ponto sobre a linha */
+[data-universe="formal"] .runner-anchor {
+  scale: 1;
+}
+[data-universe="formal"] .track-slot {
+  padding-bottom: calc(11svh + 28px);
+}
+[data-universe="formal"] .ground {
+  height: 1px;
+  background: #94a3b8;
+}
+[data-universe="formal"] .obstacle {
+  width: 11px;
+  height: 11px;
+  bottom: calc(11svh - 5px);
+  background: var(--card);
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+}
+[data-universe="formal"] .season-card[data-active] {
+  border-color: color-mix(in oklab, var(--accent) 45%, #dbe0e8);
+  box-shadow:
+    0 1px 2px rgb(15 23 42 / 0.05),
+    0 18px 36px -18px rgb(30 64 175 / 0.35);
+}
+[data-universe="formal"] .season-card[data-current] {
+  --ink: #0f172a;
+  --muted: #475569;
+  background: var(--card);
+  border-color: var(--accent);
+  box-shadow:
+    inset 0 3px 0 var(--accent),
+    0 18px 36px -18px rgb(30 64 175 / 0.35);
+}
+[data-universe="formal"] .season-card[data-current] .badge-live {
+  background: color-mix(in oklab, var(--accent) 9%, #fff);
+  color: var(--accent);
+}
+[data-universe="formal"] .season-card[data-current] .badge-live .live-dot {
+  background: var(--accent);
+}
+[data-universe="formal"] .scroll-hint {
+  border-width: 1px;
+}
+
+/* Modal */
+[data-universe="formal"] .speech::before {
+  content: "•";
+}
+[data-universe="formal"] .episode + .episode {
+  border-top: 1px solid #dbe0e8;
+}
+
+/* Ficha */
+[data-universe="formal"] .avatar {
+  border: 1px solid color-mix(in oklab, var(--accent) 30%, transparent);
+  background: color-mix(in oklab, var(--accent) 8%, #fff);
+  color: var(--accent);
+  -webkit-text-stroke: 0;
+  box-shadow: none;
+}
+[data-universe="formal"] .power-track {
+  height: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+[data-universe="formal"] .power-fill {
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+/* Contato */
+[data-universe="formal"] .contact-link {
+  border: 1px solid #cbd5e1;
+  background: var(--card);
+}
+[data-universe="formal"] .contact-link:hover {
+  border-color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 6%, #fff);
+  color: var(--ink);
+}
+[data-universe="formal"] .contact-link:hover .text-muted {
+  color: var(--muted);
+}
+
+/* Multiverso */
+[data-universe="formal"] .portal-button {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid #b6c0cf;
+  border-radius: var(--radius);
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.08), 0 8px 20px -10px rgb(15 23 42 / 0.25);
+}
+[data-universe="formal"] .portal-button:hover {
+  transform: none;
+  border-color: var(--accent);
+}
+[data-universe="formal"] .portal-ring {
+  background: var(--accent);
+  animation: none;
+}
+[data-universe="formal"] .universe-swatch {
+  border-width: 1px;
 }
 
 /* ==========================================================================

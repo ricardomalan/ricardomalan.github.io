@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { training } from "@/data/profile";
-import { SectionHeading } from "./CharacterSheet";
+import { SectionHeading } from "./SectionHeading";
 
 export function Training() {
   return (
