@@ -1,0 +1,855 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   TOKENS — cada universo redefine as mesmas variáveis
+   ========================================================================== */
+
+:root,
+[data-universe="manga"] {
+  --paper: #f4f1ea;
+  --ink: #0b0b0b;
+  --muted: #55524b;
+  --accent: #e10600;
+  --accent-2: #0b0b0b;
+  --on-accent: #ffffff;
+  --card: #fffdf8;
+  --radius: 3px;
+  --font-display: var(--font-manga);
+  --title-size: clamp(4.2rem, 16vw, 13rem);
+}
+
+[data-universe="neon"] {
+  --paper: #07070d;
+  --ink: #e8f1ff;
+  --muted: #8b9bb9;
+  --accent: #00f0ff;
+  --accent-2: #ff2bd6;
+  --on-accent: #07070d;
+  --card: rgb(12 16 32 / 0.78);
+  --radius: 6px;
+  --font-display: var(--font-neon);
+  --title-size: clamp(3.4rem, 13vw, 10.5rem);
+}
+
+[data-universe="street"] {
+  --paper: #efe6d2;
+  --ink: #1a1a1a;
+  --muted: #5d5547;
+  --accent: #ff5a1f;
+  --accent-2: #2b59ff;
+  --on-accent: #ffffff;
+  --card: #fffaf0;
+  --radius: 10px;
+  --font-display: var(--font-street);
+  --title-size: clamp(3.6rem, 14vw, 11rem);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --font-sans: var(--font-sans-base), system-ui, sans-serif;
+  --font-mono: var(--font-mono-base), ui-monospace, monospace;
+  --font-display: var(--font-display);
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+
+html {
+  scroll-behavior: smooth;
+  background: var(--paper);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.terminal input:focus-visible {
+  outline: none;
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 200;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+.section-title {
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  line-height: 0.9;
+}
+
+/* ==========================================================================
+   COMPONENTES BASE (shape comum, cada universo ajusta abaixo)
+   ========================================================================== */
+
+.panel {
+  background: var(--card);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 7px 7px 0 var(--ink);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  font-weight: 700;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
+  cursor: pointer;
+}
+.btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.btn-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  justify-content: center;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+}
+.tag-sm {
+  padding: 0.15rem 0.55rem;
+  font-size: 0.72rem;
+}
+
+.chip {
+  padding: 0.35rem 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--card);
+}
+
+.live-dot {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 var(--accent);
+  animation: live 1.6s infinite;
+}
+@keyframes live {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 70%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+.badge-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--radius);
+}
+.badge-live .live-dot {
+  background: var(--accent);
+}
+
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  border: 2px solid var(--ink);
+  border-bottom-width: 4px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* ---------- Nav ---------- */
+.nav {
+  background: color-mix(in oklab, var(--paper) 82%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 2px solid color-mix(in oklab, var(--ink) 12%, transparent);
+}
+.nav-link {
+  transition: background-color 0.15s;
+}
+.nav-link:hover {
+  background: color-mix(in oklab, var(--ink) 9%, transparent);
+}
+
+/* ---------- Hero ---------- */
+.hero-title {
+  font-size: var(--title-size);
+  letter-spacing: 0.01em;
+}
+.hero-title-outline {
+  color: transparent;
+  -webkit-text-stroke: 3px var(--ink);
+  background-image: radial-gradient(var(--ink) 28%, transparent 30%);
+  background-size: 9px 9px;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.focus-lines polygon {
+  fill: var(--ink);
+  opacity: 0.11;
+}
+
+.halftone-corner {
+  position: absolute;
+  right: -10%;
+  bottom: -20%;
+  width: 70vmax;
+  height: 70vmax;
+  background-image: radial-gradient(var(--accent) 30%, transparent 32%);
+  background-size: 14px 14px;
+  mask-image: radial-gradient(closest-side, #000 0%, transparent 100%);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.sfx {
+  font-size: clamp(6rem, 12vw, 11rem);
+  line-height: 1;
+  color: var(--accent);
+  -webkit-text-stroke: 5px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 8px 8px 0 var(--ink);
+}
+.sfx-small {
+  font-size: 3rem;
+  line-height: 1;
+  color: var(--accent);
+}
+
+/* ---------- Timeline ---------- */
+.track-slot {
+  padding-top: 7rem;
+  padding-bottom: calc(11svh + 120px);
+}
+@media (min-width: 640px) {
+  .track-slot {
+    padding-bottom: calc(11svh + 150px);
+  }
+}
+
+.ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 11svh;
+  height: 4px;
+  background: var(--ink);
+}
+.ground::after {
+  /* sombra/hachura do chão */
+  content: "";
+  position: absolute;
+  inset: 4px 0 auto;
+  height: 11svh;
+  background: repeating-linear-gradient(-45deg, color-mix(in oklab, var(--ink) 14%, transparent) 0 2px, transparent 2px 12px);
+}
+
+.obstacle {
+  position: absolute;
+  left: 50%;
+  bottom: calc(11svh + 4px);
+  width: 64px;
+  height: 22px;
+  translate: -50% 0;
+  background: var(--ink);
+  border-radius: 3px 3px 0 0;
+}
+.obstacle::before {
+  /* listras de "ledge" */
+  content: "";
+  position: absolute;
+  inset: 4px 6px auto;
+  height: 5px;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 8px, transparent 8px 16px);
+}
+
+.skater-anchor {
+  position: absolute;
+  left: clamp(0.5rem, 12vw, 11rem);
+  bottom: calc(11svh + 4px);
+  width: 96px;
+  transform-origin: bottom left;
+  scale: 0.78;
+  pointer-events: none;
+}
+@media (min-width: 640px) {
+  .skater-anchor {
+    scale: 1;
+  }
+}
+.skater {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--ink);
+  perspective: 300px;
+}
+.skater-body {
+  margin-bottom: -6px;
+  transform-origin: 50% 100%;
+  animation: bob 0.9s ease-in-out infinite;
+}
+@keyframes bob {
+  50% {
+    translate: 0 2px;
+  }
+}
+.skater-board {
+  transform-style: preserve-3d;
+}
+
+.scroll-hint {
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  animation: hint 1.4s ease-in-out infinite;
+}
+@keyframes hint {
+  50% {
+    translate: 0 4px;
+  }
+}
+
+.season-card {
+  transition:
+    box-shadow 0.3s,
+    border-color 0.3s;
+}
+.season-card[data-active] {
+  box-shadow: 9px 9px 0 var(--accent);
+}
+.season-card[data-current] {
+  --ink: var(--paper-swap, #f4f1ea);
+  --muted: color-mix(in oklab, var(--ink) 70%, transparent);
+  background: var(--ink-swap, #0b0b0b);
+  border-color: var(--accent);
+  box-shadow: 9px 9px 0 var(--accent);
+}
+.season-card[data-current] .badge-live {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.season-card[data-current] .badge-live .live-dot {
+  background: var(--on-accent);
+}
+
+/* ---------- Modal ---------- */
+.episode-dialog {
+  width: min(48rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow: visible;
+}
+.episode-dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(4px);
+}
+.speech {
+  position: relative;
+  padding-left: 1.5rem;
+  line-height: 1.55;
+}
+.speech::before {
+  content: "✦";
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}
+.episode + .episode {
+  padding-top: 2.5rem;
+  border-top: 3px dashed color-mix(in oklab, var(--ink) 25%, transparent);
+}
+
+/* ---------- Ficha ---------- */
+.avatar {
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background:
+    radial-gradient(var(--ink) 26%, transparent 28%) 0 0 / 8px 8px,
+    var(--accent);
+  color: var(--on-accent);
+  -webkit-text-stroke: 2px var(--ink);
+  paint-order: stroke fill;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  padding-top: 0.15rem;
+}
+.power-track {
+  height: 14px;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.power-fill {
+  height: 100%;
+  background: repeating-linear-gradient(-45deg, var(--accent) 0 8px, color-mix(in oklab, var(--accent) 75%, var(--ink)) 8px 16px);
+}
+
+/* ---------- Contato ---------- */
+.contact-link {
+  border: 3px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.contact-link:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.contact-link:hover .text-muted {
+  color: inherit;
+}
+
+/* ---------- Multiverso ---------- */
+.portal-button {
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--accent);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.portal-button:hover {
+  transform: translateY(-2px) rotate(-1deg);
+}
+.portal-ring {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 999px;
+  background: conic-gradient(#ff2bd6, #00f0ff, #ffe600, #ff2bd6);
+  animation: spin 1.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.universe-option {
+  transition: background-color 0.15s;
+}
+.universe-option:hover,
+.universe-option[aria-checked="true"] {
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+}
+
+.glitch-text {
+  position: relative;
+  text-shadow:
+    -3px 0 var(--glitch-1, #ff2bd6),
+    3px 0 var(--glitch-2, #00f0ff);
+}
+
+/* ==========================================================================
+   UNIVERSO NEON — HUD cyber
+   ========================================================================== */
+
+[data-universe="neon"] body {
+  background:
+    linear-gradient(color-mix(in oklab, var(--accent) 7%, transparent) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, color-mix(in oklab, var(--accent) 7%, transparent) 1px, transparent 1px) 0 0 / 48px 48px,
+    radial-gradient(80% 60% at 80% 0%, color-mix(in oklab, var(--accent-2) 18%, transparent), transparent),
+    var(--paper);
+  background-attachment: fixed;
+}
+[data-universe="neon"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 2px, rgb(0 0 0 / 0.18) 2px 3px);
+}
+[data-universe="neon"] .panel {
+  border: 1px solid color-mix(in oklab, var(--accent) 50%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--accent) 12%, transparent),
+    0 0 40px -12px var(--accent);
+  backdrop-filter: blur(10px);
+}
+[data-universe="neon"] .btn {
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  box-shadow: inset 0 0 16px -8px var(--accent);
+}
+[data-universe="neon"] .btn:hover {
+  transform: none;
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+  box-shadow: 0 0 24px -4px var(--accent);
+}
+[data-universe="neon"] .btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+[data-universe="neon"] .tag,
+[data-universe="neon"] .chip {
+  border: 1px solid color-mix(in oklab, var(--accent) 55%, transparent);
+  color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 7%, transparent);
+  border-radius: 4px;
+}
+[data-universe="neon"] .hero-title {
+  text-shadow:
+    0 0 18px color-mix(in oklab, var(--accent) 60%, transparent),
+    0 0 60px color-mix(in oklab, var(--accent) 30%, transparent);
+}
+[data-universe="neon"] .hero-title-outline {
+  -webkit-text-stroke: 1.5px var(--accent-2);
+  background-image: none;
+  text-shadow: 0 0 22px color-mix(in oklab, var(--accent-2) 70%, transparent);
+  animation: flicker 5s infinite;
+}
+@keyframes flicker {
+  0%,
+  92%,
+  100% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 0.35;
+  }
+  94% {
+    opacity: 1;
+  }
+  96% {
+    opacity: 0.6;
+    translate: 2px 0;
+  }
+  97% {
+    translate: 0 0;
+  }
+}
+[data-universe="neon"] .focus-lines polygon {
+  fill: var(--accent);
+  opacity: 0.07;
+}
+[data-universe="neon"] .halftone-corner {
+  background-image: radial-gradient(var(--accent-2) 22%, transparent 24%);
+  opacity: 0.25;
+}
+[data-universe="neon"] .sfx {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--accent-2);
+  text-shadow: 0 0 30px var(--accent-2);
+}
+[data-universe="neon"] .ground {
+  height: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 18px var(--accent);
+}
+[data-universe="neon"] .ground::after {
+  background:
+    linear-gradient(90deg, color-mix(in oklab, var(--accent) 22%, transparent) 1px, transparent 1px) 0 0 / 40px 100%,
+    linear-gradient(color-mix(in oklab, var(--accent) 14%, transparent), transparent);
+}
+[data-universe="neon"] .obstacle {
+  background: transparent;
+  border: 2px solid var(--accent-2);
+  box-shadow: 0 0 16px var(--accent-2);
+}
+[data-universe="neon"] .obstacle::before {
+  background: repeating-linear-gradient(90deg, var(--accent-2) 0 6px, transparent 6px 12px);
+}
+[data-universe="neon"] .skater {
+  color: var(--accent);
+  filter: drop-shadow(0 0 6px var(--accent));
+}
+[data-universe="neon"] .season-card[data-active] {
+  border-color: var(--accent);
+  box-shadow: 0 0 50px -10px var(--accent);
+}
+[data-universe="neon"] .season-card[data-current] {
+  --ink: #e8f1ff;
+  --muted: #8b9bb9;
+  background: color-mix(in oklab, var(--accent-2) 10%, rgb(12 16 32 / 0.85));
+  border-color: var(--accent-2);
+  box-shadow: 0 0 60px -12px var(--accent-2);
+}
+[data-universe="neon"] .badge-live {
+  background: var(--accent-2);
+  color: #07070d;
+}
+[data-universe="neon"] .portal-button {
+  background: rgb(12 16 32 / 0.9);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 24px -6px var(--accent);
+}
+[data-universe="neon"] .avatar {
+  background:
+    radial-gradient(var(--accent) 18%, transparent 20%) 0 0 / 8px 8px,
+    #0c1020;
+  color: var(--accent);
+  -webkit-text-stroke: 0;
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 40px -8px var(--accent);
+}
+[data-universe="neon"] .power-track {
+  border: 1px solid color-mix(in oklab, var(--accent) 40%, transparent);
+}
+[data-universe="neon"] .power-fill {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 12px var(--accent);
+}
+[data-universe="neon"] .contact-link,
+[data-universe="neon"] .kbd {
+  border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+  background: transparent;
+}
+[data-universe="neon"] .speech::before {
+  content: "›";
+  font-weight: 700;
+}
+[data-universe="neon"] .nav {
+  border-bottom-color: color-mix(in oklab, var(--accent) 25%, transparent);
+}
+[data-universe="neon"] .episode + .episode {
+  border-top: 1px solid color-mix(in oklab, var(--accent) 25%, transparent);
+}
+
+/* ==========================================================================
+   UNIVERSO STREET — zine de skate
+   ========================================================================== */
+
+[data-universe="street"] body {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--paper);
+}
+[data-universe="street"] .panel {
+  position: relative;
+  border-width: 2px;
+  box-shadow: 5px 6px 0 color-mix(in oklab, var(--ink) 85%, transparent);
+  rotate: -0.6deg;
+}
+[data-universe="street"] .panel::before {
+  /* fita adesiva */
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 110px;
+  height: 26px;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: color-mix(in oklab, #f6e7a8 80%, transparent);
+  border-left: 2px dashed rgb(0 0 0 / 0.08);
+  border-right: 2px dashed rgb(0 0 0 / 0.08);
+  pointer-events: none;
+}
+[data-universe="street"] .track-slot:nth-child(odd) .panel {
+  rotate: 0.8deg;
+}
+[data-universe="street"] .btn {
+  border-radius: 999px;
+  border-width: 2px;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 3px 3px 0 var(--accent-2);
+}
+[data-universe="street"] .btn:hover {
+  box-shadow: 5px 5px 0 var(--accent-2);
+  rotate: -1.5deg;
+}
+[data-universe="street"] .btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+[data-universe="street"] .tag {
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent-2);
+  color: #fff;
+}
+[data-universe="street"] .tag:nth-child(3n + 2) {
+  background: var(--accent);
+  rotate: 2deg;
+}
+[data-universe="street"] .tag:nth-child(3n) {
+  background: var(--ink);
+  color: var(--paper);
+  rotate: -2deg;
+}
+[data-universe="street"] .hero-title {
+  color: var(--ink);
+}
+[data-universe="street"] .hero-title-outline {
+  color: var(--accent);
+  -webkit-text-stroke: 0;
+  background-image: none;
+  text-shadow: 6px 6px 0 var(--ink);
+  rotate: -2deg;
+  transform-origin: left;
+}
+[data-universe="street"] .focus-lines polygon {
+  fill: var(--accent-2);
+  opacity: 0.06;
+}
+[data-universe="street"] .halftone-corner {
+  background-image: radial-gradient(var(--accent-2) 30%, transparent 32%);
+  opacity: 0.2;
+}
+[data-universe="street"] .sfx {
+  color: var(--accent-2);
+  -webkit-text-stroke: 4px var(--ink);
+  text-shadow: 6px 6px 0 var(--accent);
+}
+[data-universe="street"] .ground {
+  height: 6px;
+  background: var(--ink);
+}
+[data-universe="street"] .ground::after {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 120px, color-mix(in oklab, var(--ink) 20%, transparent) 120px 123px),
+    color-mix(in oklab, var(--ink) 8%, transparent);
+}
+[data-universe="street"] .obstacle {
+  /* cone */
+  width: 34px;
+  height: 40px;
+  background: linear-gradient(transparent 38%, #fff 38% 52%, transparent 52%), var(--accent);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  border-radius: 0;
+}
+[data-universe="street"] .obstacle::before {
+  display: none;
+}
+[data-universe="street"] .season-card[data-active] {
+  box-shadow: 6px 7px 0 var(--accent);
+}
+[data-universe="street"] .season-card[data-current] {
+  --ink: #fffaf0;
+  --muted: #d8cfbf;
+  background: #1a1a1a;
+  border-color: #1a1a1a;
+  box-shadow: 6px 7px 0 var(--accent);
+}
+[data-universe="street"] .season-card[data-current] .tag:nth-child(3n) {
+  background: #fffaf0;
+  color: #1a1a1a;
+}
+[data-universe="street"] .avatar {
+  background: var(--accent-2);
+  color: #fff;
+  box-shadow: 5px 5px 0 var(--accent);
+  rotate: -4deg;
+}
+[data-universe="street"] .power-fill {
+  background: repeating-linear-gradient(90deg, var(--accent) 0 10px, var(--accent-2) 10px 20px);
+}
+[data-universe="street"] .portal-button {
+  box-shadow: 4px 4px 0 var(--accent-2);
+}
+[data-universe="street"] .speech::before {
+  content: "→";
+}
+
+/* ==========================================================================
+   Movimento reduzido
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
