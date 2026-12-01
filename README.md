@@ -1,4 +1,4 @@
-# Ricardo Malan — Portfolio
+# Ricardo Malan - Portfolio
 
 Uma carreira contada em **temporadas**, através do **multiverso**.
 
@@ -28,7 +28,6 @@ Os universos ficam em [`src/data/universes.ts`](src/data/universes.ts) + tokens 
 O workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) publica a cada push na `main`.
 
 1. Crie o repositório:
-   - **`ricardomalan.github.io`** → site em `https://ricardomalan.github.io` (recomendado), **ou**
-   - **`portfolio`** → site em `https://ricardomalan.github.io/portfolio`. Nesse caso, em *Settings → Secrets and variables → Actions → Variables*, crie `BASE_PATH` = `/portfolio`.
+   - **`ricardomalan.github.io`** → site em `https://ricardomalan.github.io`.
 2. Em *Settings → Pages → Build and deployment*, selecione **Source: GitHub Actions**.
 3. `git push` na `main`.

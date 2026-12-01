@@ -18,7 +18,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # O repo usa object-format SHA-256; o actions/checkout inicializa um repo SHA-1
+      # e falha ao buscar o commit. `git clone` detecta o formato do remoto sozinho.
+      - name: Checkout (SHA-256 repo)
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" .
       - uses: actions/setup-node@v4
         with:
           node-version: 22
